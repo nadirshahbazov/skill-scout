@@ -10,6 +10,7 @@ from skill_scout.drafts import SkillDraft
 from skill_scout.scanner import scan_files
 
 GALLERY = Path(__file__).resolve().parents[1] / "examples" / "skills"
+RAW = "https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills"
 
 
 @pytest.mark.parametrize(
@@ -38,3 +39,12 @@ def test_gallery_skill_and_transcript_match(name, keyword):
     finding = report["findings"][0]
     assert finding["chat_count"] == 3
     assert keyword in finding["keywords"]
+    walkthrough = (example / "README.md").read_text(encoding="utf-8")
+    result = (
+        f"{report['chat_count']} distinct chats · {report['prompt_count']} user prompts\n"
+        f"- {finding['title']} ({finding['chat_count']} chats)"
+    )
+    assert result in walkthrough
+    assert all(evidence["text"] in walkthrough for evidence in finding["examples"])
+    for page in (walkthrough, (GALLERY / "README.md").read_text(encoding="utf-8")):
+        assert f"{RAW}/{name}/SKILL.md" in page

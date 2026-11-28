@@ -1,0 +1,44 @@
+name: Report a bug with synthetic inputs
+description: Give a small fictional example of an import, scan, review or export problem.
+title: "[Repro] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A few invented messages usually make a bug easier to reproduce. This issue is public. Use fictional transcripts and placeholder paths. Leave out original chats, credentials, identifying details and private screenshots.
+  - type: input
+    id: environment
+    attributes:
+      label: Skill Scout version and operating system
+      placeholder: v0.1.1 on Windows 11
+    validations:
+      required: true
+  - type: textarea
+    id: synthetic-input
+    attributes:
+      label: Small fictional input
+      description: Include each file name and its contents, or link to a public synthetic fixture. For pasted input, give the exact fictional text.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the browser actions or CLI command and the input format you selected.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+      description: Give the expected result, such as the chat count, matching examples or exported fields.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: What actually happened?
+      description: Describe the result you saw. Include a short error message from the synthetic run if it helps.
+    validations:
+      required: true

@@ -1,19 +1,22 @@
 # Skill Scout
 
-Skill Scout finds repeated instructions across AI chats, shows the evidence for
-each match, and lets you export a reviewed skill draft. It runs on your
-computer with Python and works with portable transcript files from different
-assistants.
+**Turn repeated AI chat instructions into reusable `SKILL.md` drafts.**
 
-## See a finished skill
+## Write release notes from a change list
 
-Start with a recurring changelog request and see the reviewed `SKILL.md` it
-becomes. You can also try examples for SQL review and acceptance criteria.
-[Open the example gallery](examples/skills/) · [Read the changelog skill](examples/skills/release-changelog-helper/SKILL.md)
+Three fictional chats ask for public release notes. See how Skill Scout
+grouped those requests and how the finding became a skill you can use with
+your own approved change list.
 
-![Skill Scout displaying a recurring changelog request and its evidence](docs/screenshots/02-findings.png)
+[See an example](examples/skills/release-changelog-helper/) · [Read `SKILL.md`](examples/skills/release-changelog-helper/SKILL.md) · [Download raw `SKILL.md`](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills/release-changelog-helper/SKILL.md)
+
+The gallery also shows how to [review a SQL change](examples/skills/review-sql-change/) and [turn requirements into acceptance criteria](examples/skills/draft-acceptance-criteria/). Each walkthrough pairs the finished skill with the fictional chats and the finding behind it. [View all three examples](examples/skills/)
 
 ## Install and start
+
+Skill Scout scans transcript files from different assistants on your computer.
+You can inspect its findings, edit a draft, and export an Agent Skills file
+without an API key.
 
 Install [Python 3.12](https://www.python.org/downloads/) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 Run these commands in PowerShell or a terminal:
@@ -62,6 +65,12 @@ loopback. Scanning uses lexical similarity, so review patterns against
 the displayed evidence. Redaction catches common sensitive patterns and
 can miss names or business information. Inspect generated excerpts and
 drafts before sharing them. [Privacy and security](docs/PRIVACY.md)
+
+## Share what worked
+
+If a skill becomes part of your workflow, tell us which task you used it for
+and whether you used it again a week later. You can also suggest a skill or
+submit a fictional reproduction of a finding. [Report skill reuse](https://github.com/nadirshahbazov/skill-scout/issues/new?template=report-skill-reuse.yml) · [Contribute](CONTRIBUTING.md) · [Sharing and feedback guide](docs/SHARING_AND_FEEDBACK.md)
 
 ## Develop and test
 

@@ -1,0 +1,33 @@
+name: Suggest a reusable skill
+description: Share a skill draft and a fictional example someone else can try.
+title: "[Skill] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        What task do you keep asking an assistant to do? Show how a small skill could help someone else do it.
+
+        This issue is public. Use fictional inputs and a draft you have permission to share. Leave out private chats, account details, credentials and employer information.
+  - type: textarea
+    id: repeated-task
+    attributes:
+      label: What task repeats?
+      description: Describe when the skill applies and what output you would ask for.
+      placeholder: I ask for a plain-language changelog when a release has several user-facing fixes.
+    validations:
+      required: true
+  - type: textarea
+    id: skill-draft
+    attributes:
+      label: Skill draft
+      description: Paste a short SKILL.md or link to a public draft. Mention any attribution or license that applies.
+      placeholder: Include the name, description and instructions.
+    validations:
+      required: true
+  - type: textarea
+    id: fictional-example
+    attributes:
+      label: A fictional example to try
+      description: Give a small sample prompt or input, the result you expect and a detail the user should check.
+    validations:
+      required: true

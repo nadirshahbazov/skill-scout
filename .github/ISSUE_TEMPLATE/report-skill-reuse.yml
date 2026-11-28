@@ -1,0 +1,32 @@
+name: Report actual skill reuse
+description: Tell us what happened when you tried a skill again on a later task.
+title: "[Reuse] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tried a Skill Scout draft or gallery example on a later task? An account of what worked or needed edits can help others decide when to use it.
+
+        This issue is public. Describe the experience in general terms and use fictional examples if you need to show details. Leave out real transcripts, credentials and private screenshots.
+  - type: input
+    id: skill
+    attributes:
+      label: Which skill did you reuse?
+      description: Give its name or a public link. Include the assistant or host if it affected the result.
+      placeholder: release-changelog-helper
+    validations:
+      required: true
+  - type: textarea
+    id: later-task
+    attributes:
+      label: What kind of later task did you use it for?
+      description: Describe the task and the instructions you used. Keep the original chat and inputs private.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened?
+      description: Say what the skill helped with, which edits or reminders were still needed, and what you would do again. A qualitative answer is enough.
+    validations:
+      required: true
