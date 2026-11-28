@@ -3,6 +3,7 @@
 import json
 
 import pytest
+
 from skill_scout.scanner import InputError, scan_files
 
 
