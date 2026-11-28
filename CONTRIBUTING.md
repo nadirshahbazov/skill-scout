@@ -14,6 +14,8 @@ Share drafts you have permission to publish and note any attribution.
 Keep original chats, private documents and credentials on your device.
 [Privacy and security reporting](docs/PRIVACY.md#reporting-issues)
 
+For ways to share examples and collect feedback, see the [sharing guide](docs/SHARING_AND_FEEDBACK.md).
+
 ## Develop and test
 
 Use Python 3.12 and the locked dependencies.
@@ -24,9 +26,11 @@ uv run --frozen playwright install chromium
 uv run --frozen ruff check .
 uv run --frozen ruff format --check .
 uv run --frozen pytest
+uv build
 ```
 
 Use synthetic data in tests, screenshots and public issues. Changes to
 transcript handling should keep source files read-only, use bounded parsing,
 and cover the intended behavior and a nearby case that should stay separate.
-Run the browser tests when changing the review flow.
+Run the browser tests when changing the review flow. CI exercises Chromium on
+Linux and runs portable install checks on Windows and macOS.

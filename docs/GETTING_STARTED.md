@@ -70,6 +70,7 @@ Run the packaged demo and scan files without opening the browser.
 ```sh
 uv run --frozen --no-dev skill-scout demo --json
 uv run --frozen --no-dev skill-scout scan examples/portable-chat.jsonl examples/portable-bundle.json examples/labeled-chat.md --json
+uv run --frozen --no-dev skill-scout --help
 ```
 
 You can export instructions you have already written in UTF-8 Markdown.
