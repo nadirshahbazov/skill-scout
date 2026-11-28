@@ -3,7 +3,7 @@
 Write testable criteria tied to the original statements. Keep missing
 conditions and thresholds visible so someone can answer them before testing.
 
-[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills/draft-acceptance-criteria/SKILL.md) · [Read the skill](SKILL.md)
+[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills/draft-acceptance-criteria/SKILL.md) · [Read the skill](SKILL.md)
 
 ## The fictional chats
 

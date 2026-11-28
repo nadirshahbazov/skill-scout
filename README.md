@@ -8,7 +8,7 @@ Three fictional chats ask for public release notes. See how Skill Scout
 grouped those requests and how the finding became a skill you can use with
 your own approved change list.
 
-[See an example](examples/skills/release-changelog-helper/) · [Read `SKILL.md`](examples/skills/release-changelog-helper/SKILL.md) · [Download raw `SKILL.md`](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills/release-changelog-helper/SKILL.md)
+[See an example](examples/skills/release-changelog-helper/) · [Read `SKILL.md`](examples/skills/release-changelog-helper/SKILL.md) · [Download raw `SKILL.md`](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills/release-changelog-helper/SKILL.md)
 
 The gallery also shows how to [review a SQL change](examples/skills/review-sql-change/) and [turn requirements into acceptance criteria](examples/skills/draft-acceptance-criteria/). Each walkthrough pairs the finished skill with the fictional chats and the finding behind it. [View all three examples](examples/skills/)
 

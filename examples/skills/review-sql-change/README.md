@@ -3,7 +3,7 @@
 Review a SQL change against its intended behavior. Connect each finding
 to the affected line, its possible effect, and a focused verification.
 
-[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills/review-sql-change/SKILL.md) · [Read the skill](SKILL.md)
+[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills/review-sql-change/SKILL.md) · [Read the skill](SKILL.md)
 
 ## The fictional chats
 

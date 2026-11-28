@@ -10,7 +10,7 @@ from skill_scout.drafts import SkillDraft
 from skill_scout.scanner import scan_files
 
 GALLERY = Path(__file__).resolve().parents[1] / "examples" / "skills"
-RAW = "https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills"
+RAW = "https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills"
 
 
 @pytest.mark.parametrize(

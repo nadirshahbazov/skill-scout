@@ -3,7 +3,7 @@
 Turn approved changes into public release notes that explain what users gain,
 what they need to do, and which changes still need confirmation.
 
-[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/main/examples/skills/release-changelog-helper/SKILL.md) · [Read the skill](SKILL.md)
+[Download raw SKILL.md](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills/release-changelog-helper/SKILL.md) · [Read the skill](SKILL.md)
 
 ## The fictional chats
 
