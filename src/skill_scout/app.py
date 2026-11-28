@@ -25,6 +25,7 @@ from .scanner import InputError, scan_files
 
 COOKIE_NAME = "skill_scout_session"
 CSRF_HEADER = "X-CSRF-Token"
+REVIEW_REVISION_HEADER = "X-Review-Revision"
 STATIC = Path(__file__).resolve().parent / "static"
 MAX_DRAFT_BODY = 160_000
 LOCAL_HOSTS = {"127.0.0.1", "::1", "localhost"}
@@ -129,6 +130,24 @@ class LocalBrowser:
 
 def _credentials(request: Request) -> tuple[str, str]:
     return request.cookies.get(COOKIE_NAME, ""), request.headers.get(CSRF_HEADER, "")
+
+
+def _review_revision(request: Request, *, required: bool = False) -> int | None:
+    values = request.headers.getlist(REVIEW_REVISION_HEADER)
+    if not values:
+        if required:
+            raise ApiError(400, "REVIEW_REVISION_REQUIRED", "Provide the current review revision.")
+        return None
+    value = values[0]
+    if (
+        len(values) != 1
+        or len(value) > 19
+        or not value.isascii()
+        or not value.isdigit()
+        or int(value) == 0
+    ):
+        raise ApiError(400, "INVALID_REVIEW_REVISION", "Provide one positive review revision.")
+    return int(value)
 
 
 async def _draft_body(request: Request) -> SkillDraft | None:
@@ -258,24 +277,46 @@ def create_app(sessions: Sessions | None = None) -> FastAPI:
     async def analyze(request: Request):
         return await scan(request, built_in=False)
 
+    @application.post("/api/findings/{identity}/approve")
+    def approve(identity: str, request: Request):
+        revision = _review_revision(request, required=True)
+        return sessions.review(*_credentials(request), identity, "approve", revision=revision)
+
+    @application.post("/api/findings/{identity}/reject")
+    def reject(identity: str, request: Request):
+        revision = _review_revision(request, required=True)
+        return sessions.review(*_credentials(request), identity, "reject", revision=revision)
+
     @application.post("/api/findings/{identity}/dismiss")
     def dismiss(identity: str, request: Request):
-        return sessions.review(*_credentials(request), identity, "dismiss")
+        return sessions.review(
+            *_credentials(request), identity, "reject", revision=_review_revision(request)
+        )
 
     @application.post("/api/findings/{identity}/restore")
     def restore(identity: str, request: Request):
-        return sessions.review(*_credentials(request), identity, "restore")
+        return sessions.review(
+            *_credentials(request), identity, "restore", revision=_review_revision(request)
+        )
 
     @application.post("/api/findings/{identity}/draft")
     async def draft(identity: str, request: Request):
         credentials = _credentials(request)
-        revision = sessions.authorize(*credentials)
+        session_revision = sessions.authorize(*credentials)
+        revision = _review_revision(request)
         draft = await _draft_body(request)
-        return sessions.review(*credentials, identity, "draft", draft, revision=revision)
+        return sessions.review(
+            *credentials,
+            identity,
+            "draft",
+            draft,
+            revision=revision,
+            session_revision=session_revision,
+        )
 
     @application.post("/api/findings/{identity}/export")
     def export(identity: str, request: Request):
-        saved = sessions.draft(*_credentials(request), identity)
+        saved = sessions.draft(*_credentials(request), identity, revision=_review_revision(request))
         return Response(
             render_skill(saved),
             media_type="text/markdown",

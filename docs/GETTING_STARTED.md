@@ -28,26 +28,32 @@ Copy `http://127.0.0.1:8765` into a browser on the machine running the server.
 If the terminal is connected to a remote machine, the loopback address belongs
 to that machine. [Troubleshoot startup](#troubleshoot-startup)
 
-![The Skill Scout start page with sample, file and paste options](screenshots/01-start.png)
+![The Skill Scout start page with sample, file and paste options](screenshots/scan-inputs.png)
 
 ## 3. Try the fictional sample
 
 Select **Use sample chats**. Three of its four chats ask for changelog notes
-about the same release. Open **Evidence and examples** on the changelog finding
-to inspect the chat count and excerpts. The scan assigns chat labels to keep
-titles and paths out of the displayed evidence.
+about the same release. Skill Scout adds a suggested skill to **To review**.
+Open **Evidence and examples** on the finding to inspect the chat count and
+excerpts. The scan assigns chat labels to keep titles and paths out of the
+displayed evidence.
 
-![A recurring changelog request with excerpts from separate chats](screenshots/02-findings.png)
+![A suggested release-notes skill with supporting excerpts from separate chats](screenshots/suggestion-queue.png)
 
 ## 4. Review and export a draft
 
-Select **Create draft** on the finding. Try the name `release-changelog-helper`.
-Check the description and instructions and replace anything too specific to the
-original chats. Select **Save draft**, then **Export SKILL.md**. For the Agent
-Skills folder format, put the file in a folder with the same name as the draft.
-See your assistant's installation documentation for where it expects skill folders.
+1. Select **Review suggestion** to open the proposed name, description, and
+   instructions. Compare them with the evidence and make any changes you need.
+2. Choose **Save edits** if you changed the draft. Then select **Approve skill**
+   to approve that saved version, or **Reject suggestion** to put it aside.
+3. In **Approved**, open the suggestion and select **Export SKILL.md**. Put the
+   file in a folder with the same name as the skill and follow your assistant's
+   installation instructions.
 
-![Editing the name, description and instructions before downloading a skill](screenshots/03-draft.png)
+![Reviewing the draft before approving or rejecting it](screenshots/review-suggestion.png)
+
+Saving changes to an approved draft puts it back in **To review**. To reconsider
+a rejected suggestion, open **Rejected** and select **Reopen suggestion**.
 
 ## 5. Scan your own chats
 
@@ -57,10 +63,11 @@ user prompts as a separate UTF-8 text file. Use portable JSON or JSONL for
 roles and dates. The paste field adds one chat, so multiple messages in a
 single pasted conversation still count as one chat.
 
-Run a scan and compare findings with the source counts. Use the dismissed view
-to restore a pattern that turns out to be useful. The app keeps the current
-report and review decisions in a local browser session on the running server.
-Save any draft you want to keep before clearing the session or stopping the app.
+Run a scan and compare the suggestions with their evidence. The app keeps the
+current report, draft text, and decisions in a local session on the running
+server. If a finding returns with changed evidence, its saved text returns to
+**To review**. Approve and export anything you want to keep before clearing the
+session or stopping the app.
 [Input examples and limits](FORMATS.md) · [Privacy and security](PRIVACY.md)
 
 ## Use the command line
@@ -103,11 +110,11 @@ already exists, choose another name or output folder.
 
 Download the wheel from GitHub and activate a fresh Python 3.12 virtual
 environment. From the directory where you saved the wheel, install it and start
-the app with the package's command. The commands below use the v0.1.1 wheel.
+the app with the package's command. The commands below use the v0.2.0 wheel.
 [Create and activate a Python environment](https://docs.python.org/3.12/tutorial/venv.html#creating-virtual-environments) · [GitHub releases](https://github.com/nadirshahbazov/skill-scout/releases)
 
 ```sh
-python -m pip install skill_scout-0.1.1-py3-none-any.whl
+python -m pip install skill_scout-0.2.0-py3-none-any.whl
 skill-scout serve
 ```
 

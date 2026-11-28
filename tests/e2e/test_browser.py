@@ -81,6 +81,10 @@ def button(page: Page, label: str):
     return page.get_by_role("button", name=label, exact=True)
 
 
+def status_tab(page: Page, label: str):
+    return page.get_by_role("button", name=re.compile(rf"^{re.escape(label)}(?:\s+\d+)?$"))
+
+
 def finding(page: Page, title: str):
     heading = page.get_by_role("heading", name=re.compile(title, re.I))
     return page.locator(".finding").filter(has=heading)
@@ -97,7 +101,9 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     external_requests = []
 
     def observe_request(request):
-        if not request.url.startswith(f"{server}/"):
+        if request.url.startswith(("http://", "https://")) and not request.url.startswith(
+            f"{server}/"
+        ):
             external_requests.append(request.url)
 
     page.on("request", observe_request)
@@ -113,6 +119,9 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     expect(changelog).to_contain_text(
         re.compile(r"3\s+(?:distinct\s+)?(?:chats|conversations)", re.I)
     )
+    expect(status_tab(page, "To review")).to_have_attribute("aria-pressed", "true")
+    expect(changelog.locator(".proposal-brief")).to_have_text(re.compile(r"\S"))
+    expect(button(page, "Review suggestion")).to_be_visible()
     open_evidence(changelog)
     expect(
         changelog.get_by_text(re.compile("fictional Orchard Clock release", re.I)).first
@@ -121,19 +130,15 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     changelog.scroll_into_view_if_needed()
     capture(page, "02-findings.png", full_page=True)
 
-    changelog.get_by_role("button", name="Dismiss", exact=True).click()
-    expect(
-        page.get_by_role("button", name=re.compile(r"^Dismissed(?:\s+\d+)?$"))
-    ).to_have_attribute("aria-pressed", "true")
-    expect(changelog.get_by_role("button", name="Restore", exact=True)).to_be_visible()
-    changelog.get_by_role("button", name="Restore", exact=True).click()
-    expect(changelog.get_by_role("button", name="Create draft", exact=True)).to_be_visible()
-    changelog.get_by_role("button", name="Create draft", exact=True).click()
+    button(page, "Review suggestion").click()
 
     name = page.get_by_label("Name", exact=True)
     description = page.get_by_label("Description", exact=True)
     instructions = page.get_by_label("Instructions", exact=True)
+    expected_download = button(page, "Export SKILL.md")
     expect(name).to_be_visible()
+    expect(name).not_to_have_value("")
+    expect(expected_download).to_be_disabled()
     draft_slug = "release-changelog-helper"
     draft_description = "Prepare concise changelog entries from approved release details."
     draft_instructions = (
@@ -150,12 +155,18 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
         route.continue_()
 
     page.route("**/api/findings/*/draft", observe_save, times=1)
-    button(page, "Save draft").click()
-    expected_download = button(page, "Export SKILL.md")
-    expect(expected_download).to_be_enabled()
+    button(page, "Save edits").click()
+    expect(button(page, "Approve skill")).to_be_enabled()
     assert not instructions.evaluate("(input) => input.readOnly")
+    expect(expected_download).to_be_disabled()
     instructions.scroll_into_view_if_needed()
     capture(page, "03-draft.png")
+
+    button(page, "Approve skill").click()
+    expect(status_tab(page, "Approved")).to_have_attribute("aria-pressed", "true")
+    expect(expected_download).to_be_enabled()
+    instructions.scroll_into_view_if_needed()
+    capture(page, "04-approved.png", full_page=True)
     with page.expect_download() as pending:
         expected_download.click()
     download = pending.value
@@ -170,8 +181,10 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     assert "Orchard Clock" not in draft
 
     page.reload()
-    page.get_by_role("button", name=re.compile(r"^Drafts(?:\s+\d+)?$")).click()
+    status_tab(page, "Approved").click()
+    button(page, "Review suggestion").click()
     expect(page.get_by_label("Name", exact=True)).to_have_value(draft_slug)
+    expect(expected_download).to_be_enabled()
 
     page.once("dialog", lambda dialog: dialog.accept())
     button(page, "Clear session").click()
@@ -180,6 +193,39 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     state = page.request.get(f"{server}/api/session").json()["state"]
     assert state == {"report": None, "reviews": {}}
     assert not external_requests
+
+
+def test_reopen_and_approved_edits_require_a_fresh_approval(page, server):
+    page.goto(server)
+    button(page, "Use sample chats").click()
+    button(page, "Review suggestion").click()
+    description = page.get_by_label("Description", exact=True)
+    expected_download = button(page, "Export SKILL.md")
+    reviewed_description = "Explain approved release changes for a public audience."
+    description.fill(reviewed_description)
+    button(page, "Save edits").click()
+    button(page, "Reject suggestion").click()
+
+    expect(status_tab(page, "Rejected")).to_have_attribute("aria-pressed", "true")
+    expect(expected_download).to_have_count(0)
+    button(page, "Reopen suggestion").click()
+    expect(status_tab(page, "To review")).to_have_attribute("aria-pressed", "true")
+    expect(description).to_have_value(reviewed_description)
+    expect(expected_download).to_be_disabled()
+
+    button(page, "Approve skill").click()
+    expect(status_tab(page, "Approved")).to_have_attribute("aria-pressed", "true")
+    expect(expected_download).to_be_enabled()
+    edited_description = "Explain approved release changes for workspace administrators."
+    description.fill(edited_description)
+    expect(expected_download).to_be_disabled()
+    button(page, "Save edits").click()
+    expect(status_tab(page, "To review")).to_have_attribute("aria-pressed", "true")
+    expect(description).to_have_value(edited_description)
+    expect(expected_download).to_be_disabled()
+    button(page, "Approve skill").click()
+    expect(status_tab(page, "Approved")).to_have_attribute("aria-pressed", "true")
+    expect(expected_download).to_be_enabled()
 
 
 def test_explicit_file_and_paste_import_at_narrow_width(page, server, tmp_path):

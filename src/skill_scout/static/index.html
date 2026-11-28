@@ -55,8 +55,8 @@
 
       <section class="card review-panel" id="review-panel" aria-labelledby="findings-heading">
         <header class="review-heading">
-          <h2 id="findings-heading" tabindex="-1">Findings</h2>
-          <p class="section-copy">Inspect the source evidence before deciding what to reuse.</p>
+          <h2 id="findings-heading" tabindex="-1">Skill suggestions</h2>
+          <p class="section-copy">Review each draft and its evidence before approving it for export.</p>
         </header>
         <div id="request-feedback" class="feedback">
           <p id="request-status" class="status-message" role="status" aria-live="polite">Opening the local session…</p>
@@ -66,14 +66,14 @@
         <div id="report-empty" class="empty-panel">
           <span class="empty-mark" aria-hidden="true"></span>
           <h3>Ready to look for repeats</h3>
-          <p>Scan your chats or use the sample to see recurring patterns and their redacted excerpts here.</p>
+          <p>Scan your chats or use the sample to see skill suggestions based on recurring instructions.</p>
         </div>
         <div id="report" hidden>
           <dl class="metrics" id="scan-metrics"></dl>
-          <div class="filters" role="group" aria-label="Finding status">
-            <button type="button" class="filter" data-filter="open" aria-pressed="true">Open</button>
-            <button type="button" class="filter" data-filter="draft" aria-pressed="false">Drafts</button>
-            <button type="button" class="filter" data-filter="dismissed" aria-pressed="false">Dismissed</button>
+          <div class="filters" role="group" aria-label="Suggestion status">
+            <button type="button" class="filter" data-filter="pending" aria-pressed="true">To review</button>
+            <button type="button" class="filter" data-filter="approved" aria-pressed="false">Approved</button>
+            <button type="button" class="filter" data-filter="rejected" aria-pressed="false">Rejected</button>
           </div>
           <div id="findings-content"></div>
         </div>

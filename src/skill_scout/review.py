@@ -6,6 +6,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import Literal
 
 from .drafts import SkillDraft, draft_for_finding
 
@@ -20,14 +21,20 @@ class ApiError(Exception):
 
 @dataclass(frozen=True)
 class Review:
-    status: str
-    draft: SkillDraft | None = None
+    status: Literal["pending", "approved", "rejected"]
+    draft: SkillDraft
+    revision: int
 
     def public(self) -> dict:
         return {
             "status": self.status,
-            "draft": self.draft.model_dump() if self.draft else None,
+            "draft": self.draft.model_dump(),
+            "revision": self.revision,
         }
+
+
+def _superseded() -> ApiError:
+    return ApiError(409, "REVIEW_SUPERSEDED", "The review changed. Refresh it and try again.")
 
 
 @dataclass
@@ -116,13 +123,22 @@ class Sessions:
                 raise ApiError(
                     409, "SCAN_SUPERSEDED", "A newer session action superseded this scan."
                 )
-            session.report = report
-            finding_ids = {finding["id"] for finding in report["findings"]}
-            session.reviews = {
-                identity: review
-                for identity, review in session.reviews.items()
-                if identity in finding_ids
+            previous_findings = {
+                finding["id"]: finding for finding in (session.report or {}).get("findings", [])
             }
+            next_revision = session.revision + 1
+            updated = {}
+            for finding in report["findings"]:
+                identity = finding["id"]
+                previous = session.reviews.get(identity)
+                if previous and previous_findings.get(identity) == finding:
+                    updated[identity] = previous
+                else:
+                    draft = previous.draft if previous else draft_for_finding(finding)
+                    updated[identity] = Review("pending", draft, next_revision)
+            session.report = report
+            session.reviews = updated
+            session.revision = next_revision
             return session.public()
 
     def clear(self, session_id: str, token: str) -> dict:
@@ -133,61 +149,66 @@ class Sessions:
             session.revision += 1
             return session.public()
 
-    def _finding(self, session: Session, identity: str) -> dict:
-        findings = session.report["findings"] if session.report else []
-        for finding in findings:
-            if finding["id"] == identity:
-                return finding
-        raise ApiError(404, "UNKNOWN_FINDING", "This finding is no longer in the current report.")
+    def _current_review(self, session: Session, identity: str, revision: int | None) -> Review:
+        review = session.reviews.get(identity)
+        if revision is not None and (review is None or review.revision != revision):
+            raise _superseded()
+        if review is None:
+            raise ApiError(
+                404, "UNKNOWN_FINDING", "This finding is no longer in the current report."
+            )
+        return review
 
     def review(
         self,
         session_id: str,
         token: str,
         identity: str,
-        action: str,
+        action: Literal["draft", "approve", "reject", "restore"],
         draft: SkillDraft | None = None,
         *,
         revision: int | None = None,
+        session_revision: int | None = None,
     ) -> dict:
         with self.lock:
             session = self._authorize(session_id, token)
-            if revision is not None and session.revision != revision:
+            if session_revision is not None and session.revision != session_revision:
+                raise _superseded()
+            previous = self._current_review(session, identity, revision)
+            if previous.status == "rejected" and action in {"draft", "approve"}:
                 raise ApiError(
-                    409, "REVIEW_SUPERSEDED", "The current report changed. Open its draft again."
+                    409,
+                    "FINDING_REJECTED",
+                    "Restore this suggestion before editing or approving it.",
                 )
-            finding = self._finding(session, identity)
-            previous = session.reviews.get(identity)
-            if action == "dismiss":
-                session.reviews[identity] = Review(
-                    "dismissed", previous.draft if previous else None
-                )
-            elif action == "restore":
-                if previous and previous.draft:
-                    session.reviews[identity] = Review("draft", previous.draft)
-                else:
-                    session.reviews.pop(identity, None)
-            elif action == "draft":
-                if previous and previous.status == "dismissed":
-                    raise ApiError(
-                        409, "FINDING_DISMISSED", "Restore this finding before editing a draft."
-                    )
-                saved = (
-                    draft or (previous.draft if previous else None) or draft_for_finding(finding)
-                )
-                session.reviews[identity] = Review("draft", saved)
-            else:
-                raise ValueError("Unknown review action.")
-            session.revision += 1
+            status = previous.status
+            saved = previous.draft
+            if action == "draft" and draft is not None and draft != saved:
+                status, saved = "pending", draft
+            elif action == "approve":
+                status = "approved"
+            elif action == "reject":
+                status = "rejected"
+            elif action == "restore" and status == "rejected":
+                status = "pending"
+            if status != previous.status or saved != previous.draft:
+                session.revision += 1
+                session.reviews[identity] = Review(status, saved, session.revision)
             return session.public()
 
-    def draft(self, session_id: str, token: str, identity: str) -> SkillDraft:
+    def draft(
+        self,
+        session_id: str,
+        token: str,
+        identity: str,
+        *,
+        revision: int | None = None,
+    ) -> SkillDraft:
         with self.lock:
             session = self._authorize(session_id, token)
-            self._finding(session, identity)
-            review = session.reviews.get(identity)
-            if not review or review.status != "draft" or review.draft is None:
+            review = self._current_review(session, identity, revision)
+            if review.status != "approved":
                 raise ApiError(
-                    409, "DRAFT_REQUIRED", "Save a draft for this finding before downloading it."
+                    409, "APPROVAL_REQUIRED", "Approve this suggestion before downloading it."
                 )
             return review.draft

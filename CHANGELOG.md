@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Propose editable skills automatically for recurring patterns found in a scan.
+- Review evidence, approve a saved suggestion, reject it, or reopen it for review.
+- Require approval before browser export and return edited or changed-evidence suggestions to review.
+
 ## 0.1.1
 
 - Add a gallery with three runnable synthetic examples and reviewed Agent Skills drafts.

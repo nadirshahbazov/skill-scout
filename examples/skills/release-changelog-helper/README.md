@@ -34,7 +34,7 @@ the three matching excerpts.
 - Recurring request · calendar, changelog, clock, errors, fictional (3 chats)
 ```
 
-![Skill Scout showing the changelog finding and its three fictional excerpts](../../../docs/screenshots/02-findings.png)
+![Skill Scout showing the changelog suggestion and its three fictional excerpts](../../../docs/screenshots/suggestion-queue.png)
 
 ## How the skill was made
 

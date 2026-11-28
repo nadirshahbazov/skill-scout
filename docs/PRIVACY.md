@@ -9,7 +9,7 @@ fictional transcripts packaged with the app.
 ## What the browser server holds
 
 The loopback server keeps a bounded report of counts, redacted excerpts,
-review decisions and user-edited drafts in memory. Source file bytes and full
+suggested and edited drafts, and review decisions in memory. Source file bytes and full
 messages are used to analyze the request. Clear the session when you finish
 and close the server to end all running sessions. Exported files follow your
 browser or CLI file handling.
@@ -21,7 +21,9 @@ drafts before copying or sharing them.
 
 ## How the app connects
 
-Skill Scout processes chats with deterministic rules in the Python process.
+Skill Scout processes chats and suggests skill drafts with deterministic rules
+in the Python process. The server checks for approval of the saved version
+before it exports a browser draft.
 The browser connects to the local loopback server. Installing Python
 dependencies can require network access. The scan, review and export
 workflow requires zero model calls or API credentials.

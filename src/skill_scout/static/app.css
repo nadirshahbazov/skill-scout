@@ -98,6 +98,8 @@ button { min-height: 2.55rem; padding: .48rem .8rem; border-radius: .48rem; bord
 .button-primary:hover:not(:disabled) { background: var(--green-hover); }
 .button-secondary, .button-quiet { color: var(--green); border-color: #b8cbbd; background: #fff; }
 .button-secondary:hover:not(:disabled), .button-quiet:hover:not(:disabled) { background: var(--fern); }
+.button-danger { color: var(--red); border-color: #dfbbb5; background: #fff; }
+.button-danger:hover:not(:disabled) { background: var(--red-bg); }
 .button-quiet { background: transparent; white-space: nowrap; }
 .sample-option { margin-top: 1.25rem; padding: .85rem .9rem; border-radius: .55rem; background: var(--fern); }
 .sample-option p { margin-top: .25rem; }
@@ -137,7 +139,13 @@ button { min-height: 2.55rem; padding: .48rem .8rem; border-radius: .48rem; bord
 .filter:hover { border-color: #cedaca; }
 .finding { padding: 1rem; border: 1px solid var(--line); border-radius: .7rem; margin-top: .66rem; min-width: 0; }
 .finding h3 { font-size: 1.14rem; overflow-wrap: anywhere; }
+.finding-meta { display: flex; flex-wrap: wrap; gap: .35rem .7rem; justify-content: space-between; align-items: center; margin-bottom: .22rem; }
 .finding-type { font-size: .8rem; color: var(--green); font-weight: 700; margin-bottom: .22rem; }
+.review-status { flex: none; border-radius: 2rem; padding: .15rem .55rem; font-size: .76rem; font-weight: 675; }
+.review-status-pending { background: #f5efda; color: #695018; }
+.review-status-approved { background: var(--fern); color: var(--green); }
+.review-status-rejected { background: var(--red-bg); color: var(--red); }
+.proposal-brief { margin-top: .45rem; color: #344b3d; overflow-wrap: anywhere; }
 .finding-count { color: var(--muted); margin-top: .28rem; font-size: .9rem; }
 .keyword-list { display: flex; flex-wrap: wrap; gap: .35rem; margin: .65rem 0; padding: 0; list-style: none; }
 .keyword-list li { padding: .11rem .43rem; border-radius: .25rem; background: #f0f3ed; color: #415449; font-size: .78rem; overflow-wrap: anywhere; }
@@ -151,6 +159,8 @@ button { min-height: 2.55rem; padding: .48rem .8rem; border-radius: .48rem; bord
 .draft-form { display: grid; gap: .75rem; margin-top: 1rem; padding: 1rem; border: 1px solid var(--line); border-radius: .55rem; background: #fbfcf8; }
 .draft-form .actions { margin-top: 0; }
 .draft-form textarea[name="instructions"] { min-height: 10rem; font: .87rem/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace; }
+.draft-form :read-only:not(label):is(input, textarea) { background: #f0f3ee; }
+.draft-hint.unsaved { color: #6a4e13; font-weight: 650; }
 .findings-empty { margin-top: .65rem; border: 1px dashed #c8d5c7; border-radius: .55rem; background: #fafbf7; padding: 1rem; color: var(--muted); }
 .footer { padding: 1.2rem 0 2rem; font-size: .84rem; color: var(--muted); }
 
