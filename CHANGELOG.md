@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Add a gallery with three runnable synthetic examples and reviewed Agent Skills drafts.
+- Accept valid JSONL records containing Unicode line separators.
+- Keep opposing compound corrections in separate findings.
+- Prevent edits from being lost while a draft save is in flight.
+
 ## 0.1.0
 
 - Import portable text, Markdown, JSONL and JSON transcripts.

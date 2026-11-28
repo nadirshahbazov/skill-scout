@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "skill-scout"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find repeated instructions across AI chats and export reviewed skill drafts."
 readme = "README.md"
 license = "MIT"

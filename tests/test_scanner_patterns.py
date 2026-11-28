@@ -29,6 +29,38 @@ def test_similar_opposing_corrections_remain_separate():
     )
 
 
+def test_compound_corrections_keep_prohibitions_with_their_subject():
+    invoice = "Always include invoice totals, but never include supplier details."
+    supplier = "Always include supplier details, but never include invoice totals."
+    assert _scan(invoice, supplier)["findings"] == []
+    findings = _scan(invoice, supplier, supplier, invoice)["findings"]
+    assert len(findings) == 2
+    assert len({finding["id"] for finding in findings}) == 2
+    assert {frozenset(row["text"] for row in finding["examples"]) for finding in findings} == {
+        frozenset({invoice}),
+        frozenset({supplier}),
+    }
+
+
+def test_compound_corrections_with_same_prohibition_can_match():
+    first = "Always include invoice totals, but never include supplier details."
+    reordered = "Never include supplier details. Always include invoice totals."
+    (finding,) = _scan(first, reordered)["findings"]
+    assert finding["chat_count"] == 2
+
+
+def test_compound_corrections_keep_overlapping_prohibitions_distinct():
+    monthly = (
+        "Always report monthly operating revenue amounts in EUR, "
+        "but never report annual operating revenue amounts in EUR."
+    )
+    annual = (
+        "Always report annual operating revenue amounts in EUR, "
+        "but never report monthly operating revenue amounts in EUR."
+    )
+    assert _scan(monthly, annual)["findings"] == []
+
+
 def test_shared_topic_with_different_timing_does_not_trigger_repetition():
     prior = "Run the regression test suite before publishing the toolkit release."
     later = "Run the regression test suite after publishing the toolkit release."

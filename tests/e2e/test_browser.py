@@ -142,9 +142,18 @@ def test_sample_review_draft_download_and_reset(page, server, tmp_path):
     name.fill(draft_slug)
     description.fill(draft_description)
     instructions.fill(draft_instructions)
+
+    def observe_save(route):
+        # Verify inputs cannot change while this real save is in flight.
+        for field in (name, description, instructions):
+            assert field.evaluate("(input) => input.readOnly")
+        route.continue_()
+
+    page.route("**/api/findings/*/draft", observe_save, times=1)
     button(page, "Save draft").click()
     expected_download = button(page, "Export SKILL.md")
     expect(expected_download).to_be_enabled()
+    assert not instructions.evaluate("(input) => input.readOnly")
     instructions.scroll_into_view_if_needed()
     capture(page, "03-draft.png")
     with page.expect_download() as pending:

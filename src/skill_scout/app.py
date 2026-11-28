@@ -3,6 +3,7 @@
 import asyncio
 import json
 from contextlib import asynccontextmanager, suppress
+from importlib.metadata import version
 from pathlib import Path
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit
@@ -182,7 +183,13 @@ def create_app(sessions: Sessions | None = None) -> FastAPI:
             with suppress(asyncio.CancelledError):
                 await task
 
-    application = FastAPI(title="Skill Scout", docs_url=None, redoc_url=None, lifespan=lifespan)
+    application = FastAPI(
+        title="Skill Scout",
+        version=version("skill-scout"),
+        docs_url=None,
+        redoc_url=None,
+        lifespan=lifespan,
+    )
     application.add_middleware(LocalBrowser)
     application.mount("/static", StaticFiles(directory=STATIC, check_dir=False), name="static")
 

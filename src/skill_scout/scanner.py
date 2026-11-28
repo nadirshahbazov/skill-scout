@@ -46,11 +46,15 @@ GUARDS = (
     re.compile(r"\b(?:after|afterwards|last)\b", re.I),
     re.compile(r"\b(?:only|unless|except)\b", re.I),
 )
+POLARITY_BOUNDARY = re.compile(
+    rf"({GUARDS[0].pattern}|{GUARDS[1].pattern}|[.!?;]|\b(?:but|however|yet)\b)", re.I
+)
 
 
 @dataclass
 class Pattern:
     words: frozenset[str]
+    prohibited_words: frozenset[str]
     by_chat: dict[int, Turn]
 
 
@@ -75,11 +79,34 @@ def _similar(left: frozenset[str], right: frozenset[str]) -> bool:
     return overlap >= 2 and overlap * 100 >= union * MIN_SIMILARITY_PERCENT
 
 
+def _prohibited_features(text: str) -> frozenset[str]:
+    # Keep the subject of a prohibition when an instruction also gives an
+    # obligation. Identical vocabulary can otherwise mean opposite things.
+    segments = POLARITY_BOUNDARY.split(text)
+    prohibited = (
+        clause
+        for marker, clause in zip(segments[1::2], segments[2::2], strict=True)
+        if GUARDS[0].fullmatch(marker)
+    )
+    return _features(" ".join(prohibited))
+
+
+def _compatible(left: Pattern, right: Pattern) -> bool:
+    shared = left.words & right.words
+    return _similar(left.words, right.words) and (
+        left.prohibited_words == right.prohibited_words
+        or (
+            (left.prohibited_words & shared) == (right.prohibited_words & shared)
+            and _similar(left.prohibited_words, right.prohibited_words)
+        )
+    )
+
+
 def _clusters(patterns: list[Pattern]) -> list[list[Pattern]]:
     groups: list[list[Pattern]] = []
     for pattern in patterns:
         for group in groups:
-            if all(_similar(pattern.words, member.words) for member in group):
+            if all(_compatible(pattern, member) for member in group):
                 group.append(pattern)
                 break
         else:
@@ -108,7 +135,13 @@ def _finding(kind: str, guards: tuple[bool, ...], group: list[Pattern]) -> dict 
     if len(keywords) < 2:
         return None
     title_kind = "Recurring request" if kind == "request" else "Repeated correction"
-    fingerprint = "|".join(",".join(sorted(pattern.words)) for pattern in group)
+    fingerprints = []
+    for pattern in group:
+        terms = ",".join(sorted(pattern.words))
+        if pattern.prohibited_words:
+            terms += "!" + ",".join(sorted(pattern.prohibited_words))
+        fingerprints.append(terms)
+    fingerprint = "|".join(fingerprints)
     identifier = hashlib.sha256(f"{kind}|{guards!s}|{fingerprint}".encode()).hexdigest()[:20]
     examples = [_example(index, by_chat[index][1]) for index in sorted(by_chat)[:MAX_EXAMPLES]]
     return {
@@ -124,7 +157,9 @@ def _finding(kind: str, guards: tuple[bool, ...], group: list[Pattern]) -> dict 
 def scan_files(files: list[tuple[str, bytes]]) -> dict:
     """Return an offline scan report from explicit files without retaining raw input."""
     chats = read_files(files)
-    patterns: dict[tuple[str, tuple[bool, ...], frozenset[str]], dict[int, Turn]] = {}
+    patterns: dict[
+        tuple[str, tuple[bool, ...], frozenset[str], frozenset[str]], dict[int, Turn]
+    ] = {}
     for index, chat in enumerate(chats, 1):
         for turn in chat.prompts:
             features = _features(turn.text)
@@ -132,7 +167,8 @@ def scan_files(files: list[tuple[str, bytes]]) -> dict:
                 continue
             kind = "correction" if CORRECTION.match(turn.text) else "request"
             guards = tuple(bool(pattern.search(turn.text)) for pattern in GUARDS)
-            signature = kind, guards, features
+            prohibited = _prohibited_features(turn.text) if guards[0] and guards[1] else frozenset()
+            signature = kind, guards, features, prohibited
             examples = patterns.setdefault(signature, {})
             examples.setdefault(index, turn)
             if len(patterns) > MAX_DISTINCT_PATTERNS:
@@ -142,9 +178,13 @@ def scan_files(files: list[tuple[str, bytes]]) -> dict:
 
     findings = []
     # Exact-pattern aggregation keeps repeated in-chat prompts from affecting chat counts or similarity.
-    ordered = sorted(patterns, key=lambda item: (item[0], item[1], sorted(item[2])))
+    ordered = sorted(
+        patterns, key=lambda item: (item[0], item[1], sorted(item[2]), sorted(item[3]))
+    )
     for (kind, guards), matches in groupby(ordered, key=lambda item: item[:2]):
-        candidates = [Pattern(signature[2], patterns[signature]) for signature in matches]
+        candidates = [
+            Pattern(signature[2], signature[3], patterns[signature]) for signature in matches
+        ]
         for cluster in _clusters(candidates):
             finding = _finding(kind, guards, cluster)
             if finding is not None:

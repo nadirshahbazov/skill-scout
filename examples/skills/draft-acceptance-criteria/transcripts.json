@@ -1,0 +1,40 @@
+{
+  "chats": [
+    {
+      "id": "fictional-1",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Turn these approval requirements into testable acceptance criteria. Cite the source for each criterion and flag any missing threshold for the invoice workflow."
+        }
+      ]
+    },
+    {
+      "id": "fictional-2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Turn these approval requirements into testable acceptance criteria. Cite the source for each criterion and flag any missing threshold for the purchase workflow."
+        }
+      ]
+    },
+    {
+      "id": "fictional-3",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Turn these approval requirements into testable acceptance criteria. Cite the source for each criterion and flag any missing threshold for the finance workflow."
+        }
+      ]
+    },
+    {
+      "id": "fictional-4",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Plan a board game evening with snacks and a shared playlist."
+        }
+      ]
+    }
+  ]
+}

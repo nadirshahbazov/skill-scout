@@ -36,6 +36,9 @@ function updateControls() {
   document.querySelectorAll("[data-mutation]").forEach((button) => {
     button.disabled = disabled || button.dataset.draftDirty === "true";
   });
+  document.querySelectorAll(".draft-form input, .draft-form textarea").forEach((field) => {
+    field.readOnly = busy;
+  });
   for (const id of ["scan-button", "demo-button", "clear-session", "chat-files", "pasted"]) {
     $(id).disabled = disabled;
   }

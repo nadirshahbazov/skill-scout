@@ -238,7 +238,9 @@ def _json_chats(text: str) -> Iterator[Chat]:
 
 def _json_lines(text: str) -> list[dict]:
     output = []
-    for line_no, line in enumerate(text.splitlines(), 1):
+    # Keep LF and CR record endings. Other Unicode line separators may be
+    # literal characters inside a JSON string.
+    for line_no, line in enumerate(re.split(r"\r\n?|\n", text), 1):
         if not line.strip():
             continue
         if len(output) == MAX_MESSAGES_PER_CHAT:

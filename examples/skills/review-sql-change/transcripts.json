@@ -1,0 +1,40 @@
+{
+  "chats": [
+    {
+      "id": "fictional-1",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Review this SQL change. Show the line and expected effect for each finding, and suggest one static check for the customer summary query."
+        }
+      ]
+    },
+    {
+      "id": "fictional-2",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Review this SQL change. Show the line and expected effect for each finding, and suggest one static check for the monthly totals query."
+        }
+      ]
+    },
+    {
+      "id": "fictional-3",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Review this SQL change. Show the line and expected effect for each finding, and suggest one static check for the invoice report query."
+        }
+      ]
+    },
+    {
+      "id": "fictional-4",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Plan a board game evening with snacks and a shared playlist."
+        }
+      ]
+    }
+  ]
+}

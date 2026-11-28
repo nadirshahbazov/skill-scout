@@ -30,6 +30,27 @@ def test_scan_explicit_text_files(tmp_path, capsys):
     assert report["findings"][0]["chat_count"] == 3
 
 
+def test_scan_jsonl_preserves_unicode_inside_records(tmp_path, capsys):
+    files = []
+    for index, separator in enumerate(("\u2028", "\u2029", " ")):
+        chat = tmp_path / f"chat-{index}.jsonl"
+        row = json.dumps(
+            {
+                "role": "user",
+                "content": f"Draft release notes{separator}for the public calendar update.",
+                "timestamp": f"2026-11-{20 + index}T10:00:00Z",
+            },
+            ensure_ascii=False,
+        )
+        chat.write_bytes((row + "\r\n").encode())
+        files.append(str(chat))
+    assert main(["scan", *files, "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["chat_count"] == report["prompt_count"] == 3
+    (finding,) = report["findings"]
+    assert finding["chat_count"] == 3
+
+
 def test_export_writes_a_portable_skill_once(tmp_path, capsys):
     source = tmp_path / "instructions.md"
     source.write_text(

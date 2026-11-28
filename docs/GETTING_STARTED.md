@@ -14,7 +14,7 @@ uv sync --frozen --no-dev
 
 If you prefer a Python wheel, download it from the GitHub release, activate a
 fresh Python 3.12 virtual environment, and run
-`python -m pip install skill_scout-0.1.0-py3-none-any.whl` from the directory
+`python -m pip install skill_scout-0.1.1-py3-none-any.whl` from the directory
 where you saved it. After installing a wheel, use `skill-scout` directly
 in place of `uv run --frozen --no-dev skill-scout`.
 [Python downloads](https://www.python.org/downloads/) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Releases](https://github.com/nadirshahbazov/skill-scout/releases)

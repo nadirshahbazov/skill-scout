@@ -5,6 +5,12 @@ each match, and lets you export a reviewed skill draft. It runs on your
 computer with Python and works with portable transcript files from different
 assistants.
 
+## See a finished skill
+
+Start with a recurring changelog request and see the reviewed `SKILL.md` it
+becomes. You can also try examples for SQL review and acceptance criteria.
+[Open the example gallery](examples/skills/) · [Read the changelog skill](examples/skills/release-changelog-helper/SKILL.md)
+
 ![Skill Scout displaying a recurring changelog request and its evidence](docs/screenshots/02-findings.png)
 
 ## Install and start
