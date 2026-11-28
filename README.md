@@ -10,27 +10,57 @@ your own approved change list.
 
 [See an example](examples/skills/release-changelog-helper/) · [Read `SKILL.md`](examples/skills/release-changelog-helper/SKILL.md) · [Download raw `SKILL.md`](https://raw.githubusercontent.com/nadirshahbazov/skill-scout/refs/heads/main/examples/skills/release-changelog-helper/SKILL.md)
 
-The gallery also shows how to [review a SQL change](examples/skills/review-sql-change/) and [turn requirements into acceptance criteria](examples/skills/draft-acceptance-criteria/). Each walkthrough pairs the finished skill with the fictional chats and the finding behind it. [View all three examples](examples/skills/)
+The gallery also shows how to [review a SQL change](examples/skills/review-sql-change/) and [turn requirements into acceptance criteria](examples/skills/draft-acceptance-criteria/). Each walkthrough pairs the finished skill with the fictional chats and the finding behind it. [View all three examples](examples/skills/) · [Run the sample on your computer](#run-the-sample-on-your-computer)
 
-## Install and start
+![Skill Scout shows the recurring changelog request and its evidence from three sample chats](docs/screenshots/02-findings.png)
 
-Skill Scout scans transcript files from different assistants on your computer.
-You can inspect its findings, edit a draft, and export an Agent Skills file
-without an API key.
+## Run the sample on your computer
 
-Install [Python 3.12](https://www.python.org/downloads/) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
-Run these commands in PowerShell or a terminal:
+The sample runs locally without an API key. Use PowerShell on Windows or a
+terminal on macOS or Linux.
+
+### 1. Install Skill Scout
+
+Install Git, Python 3.12, and uv, then run the setup commands below. [Git](https://git-scm.com/downloads) · [Python](https://www.python.org/downloads/) · [uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ```sh
 git clone https://github.com/nadirshahbazov/skill-scout.git
 cd skill-scout
 uv sync --frozen --no-dev
+```
+
+### 2. Start the local server
+
+From the `skill-scout` folder, run the server and keep the terminal open.
+
+```sh
 uv run --frozen --no-dev skill-scout serve
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765), select **Use sample chats**, and open the
-changelog finding. Its examples come from three fictional chats. Edit the draft
-in the browser, inspect it, then download `SKILL.md`. [Illustrated walkthrough](docs/GETTING_STARTED.md)
+Wait for `Uvicorn running on http://127.0.0.1:8765` in the terminal.
+
+### 3. Open the app and export a draft
+
+Copy `http://127.0.0.1:8765` into a browser **on the computer running the server**.
+That address points to the machine the browser is on. If you started Skill Scout
+on a remote machine, use a browser there or run the setup on your computer.
+
+1. Select **Use sample chats** and open **Evidence and examples** on the changelog finding.
+2. Select **Create draft**. Check the name, description, and instructions.
+3. Select **Save draft**, then **Export SKILL.md**. [Illustrated walkthrough](docs/GETTING_STARTED.md)
+
+![The draft editor with Save draft and Export SKILL.md controls](docs/screenshots/03-draft.png)
+
+### If the page does not open
+
+Check Step 2 for the `Uvicorn running on` line. If the terminal reports that
+port `8765` is already in use, start Skill Scout on another port.
+
+```sh
+uv run --frozen --no-dev skill-scout serve --port 18765
+```
+
+Use the address shown on the new startup line. [Startup troubleshooting](docs/GETTING_STARTED.md#troubleshoot-startup) · [Command-line demo](#command-line)
 
 ## Scan chats from your assistant
 

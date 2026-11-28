@@ -19,7 +19,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"%(prog)s {version('skill-scout')}")
     commands = parser.add_subparsers(dest="command", required=True)
-    serve = commands.add_parser("serve", help="Open the local browser interface")
+    serve = commands.add_parser("serve", help="Start the local web server")
     serve.add_argument("--port", type=int, default=8765, help="Loopback port (default %(default)s)")
     demo = commands.add_parser("demo", help="Scan bundled fictional transcripts")
     demo.add_argument("--json", action="store_true", help="Print a JSON report")
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "serve":
         if not 1 <= args.port <= 65535:
             parser.error("Port must be between 1 and 65535.")
-        print(f"Skill Scout runs locally at http://127.0.0.1:{args.port}", flush=True)
+        print(f"Starting Skill Scout at http://127.0.0.1:{args.port}", flush=True)
         uvicorn.run(
             "skill_scout.app:create_app",
             factory=True,

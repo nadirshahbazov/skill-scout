@@ -12,41 +12,40 @@ cd skill-scout
 uv sync --frozen --no-dev
 ```
 
-If you prefer a Python wheel, download it from the GitHub release, activate a
-fresh Python 3.12 virtual environment, and run
-`python -m pip install skill_scout-0.1.1-py3-none-any.whl` from the directory
-where you saved it. After installing a wheel, use `skill-scout` directly
-in place of `uv run --frozen --no-dev skill-scout`.
-[Python downloads](https://www.python.org/downloads/) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/) · [Releases](https://github.com/nadirshahbazov/skill-scout/releases)
+For the standalone package, see [Install a released wheel](#install-a-released-wheel).
+[Git downloads](https://git-scm.com/downloads) · [Python downloads](https://www.python.org/downloads/) · [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
-## 2. Open the browser app
+## 2. Start and open the browser app
+
+From the `skill-scout` folder, run the server in your terminal.
 
 ```sh
 uv run --frozen --no-dev skill-scout serve
 ```
 
-Open [http://127.0.0.1:8765](http://127.0.0.1:8765). If another app occupies that
-port, run `skill-scout serve --port 8766` through the same environment and open
-the new address. Keep the terminal open while using the app.
+Wait for `Uvicorn running on http://127.0.0.1:8765`. Keep this terminal open.
+Copy `http://127.0.0.1:8765` into a browser on the machine running the server.
+If the terminal is connected to a remote machine, the loopback address belongs
+to that machine. [Troubleshoot startup](#troubleshoot-startup)
 
 ![The Skill Scout start page with sample, file and paste options](screenshots/01-start.png)
 
 ## 3. Try the fictional sample
 
-Select **Use sample chats** and open the recurring changelog finding. Three of its four
-chats ask for changelog notes about the same release. Select the finding to
-inspect the source count and excerpts. Chat labels come from the scan, which
-keeps titles and paths out of the displayed evidence.
+Select **Use sample chats**. Three of its four chats ask for changelog notes
+about the same release. Open **Evidence and examples** on the changelog finding
+to inspect the chat count and excerpts. The scan assigns chat labels to keep
+titles and paths out of the displayed evidence.
 
 ![A recurring changelog request with excerpts from separate chats](screenshots/02-findings.png)
 
 ## 4. Review and export a draft
 
-Open the draft editor for the finding. Try the name `release-changelog-helper`. Check the description and
-instructions and replace anything too specific to the original chats. Save
-your edits and download `SKILL.md`. To use the Agent Skills folder format,
-put the file in a folder with the same name as the draft. See your assistant's
-installation documentation for where it expects skill folders.
+Select **Create draft** on the finding. Try the name `release-changelog-helper`.
+Check the description and instructions and replace anything too specific to the
+original chats. Select **Save draft**, then **Export SKILL.md**. For the Agent
+Skills folder format, put the file in a folder with the same name as the draft.
+See your assistant's installation documentation for where it expects skill folders.
 
 ![Editing the name, description and instructions before downloading a skill](screenshots/03-draft.png)
 
@@ -82,3 +81,33 @@ uv run --frozen --no-dev skill-scout export --name public-changelog --descriptio
 
 Open `drafts/public-changelog/SKILL.md` to inspect the result. If that file
 already exists, choose another name or output folder.
+
+## Troubleshoot startup
+
+- **The browser cannot connect.** Check the terminal for the `Uvicorn running on`
+  line. If you closed the terminal, start the server again from the repository
+  folder. Copy the printed `http://` address into a browser on the same machine.
+- **Port 8765 is already in use.** Run the command below and open the address on
+  its startup line, normally `http://127.0.0.1:18765`.
+
+  ```sh
+  uv run --frozen --no-dev skill-scout serve --port 18765
+  ```
+
+- **Check the connection.** Open `http://127.0.0.1:8765/healthz` on the same
+  machine, adjusting the port if needed. When Skill Scout is running, this route
+  returns `{"status":"ok"}`. Remove `/healthz` from the address to use the app.
+
+## Install a released wheel
+
+Download the wheel from GitHub and activate a fresh Python 3.12 virtual
+environment. From the directory where you saved the wheel, install it and start
+the app with the package's command. The commands below use the v0.1.1 wheel.
+[Create and activate a Python environment](https://docs.python.org/3.12/tutorial/venv.html#creating-virtual-environments) · [GitHub releases](https://github.com/nadirshahbazov/skill-scout/releases)
+
+```sh
+python -m pip install skill_scout-0.1.1-py3-none-any.whl
+skill-scout serve
+```
+
+Wait for the server's startup line as in [Step 2](#2-start-and-open-the-browser-app).
