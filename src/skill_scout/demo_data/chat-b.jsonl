@@ -1,0 +1,2 @@
+{"timestamp":"2026-11-26T15:24:00Z","role":"user","message":{"content":[{"type":"text","text":"<user_query>Write public changelog notes for the fictional Orchard Clock release. Cover the restored calendar reminders and improved import errors in plain language.</user_query>"}]}}
+{"timestamp":"2026-11-26T15:24:09Z","role":"assistant","message":{"content":[{"type":"text","text":"Calendar reminders return after a restart. Import errors now identify the affected row."}]}}

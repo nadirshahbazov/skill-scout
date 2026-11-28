@@ -1,0 +1,32 @@
+{
+  "chats": [
+    {
+      "id": "fictional-harbor-inventory",
+      "date": "2026-11-24",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Create a weekly inventory digest with warehouse totals and reorder alerts."
+        },
+        {
+          "role": "assistant",
+          "content": "This fictional digest covers the Harbor warehouse."
+        }
+      ]
+    },
+    {
+      "id": "fictional-ridge-inventory",
+      "date": "2026-11-25",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Create a weekly inventory digest with warehouse totals and reorder alerts."
+        },
+        {
+          "role": "assistant",
+          "content": "This fictional digest covers the Ridge warehouse."
+        }
+      ]
+    }
+  ]
+}

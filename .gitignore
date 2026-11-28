@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+dist/
+build/
+*.egg-info/
+artifacts/
+test-results/
+BUILD_STATUS.local.md
+.env
+.env.*
